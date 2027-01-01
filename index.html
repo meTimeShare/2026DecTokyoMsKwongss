@@ -10,8 +10,8 @@
 html,body{margin:0;height:100%;overflow:hidden;color:#fff;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif}
 body{background:radial-gradient(ellipse at 50% 30%,#2a2438 0%,#100d18 62%,#050408 100%)}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
-#bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:7px;z-index:5;pointer-events:none}
-.nav{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.5);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;pointer-events:auto;padding:0}
+#bar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;z-index:5;pointer-events:none}
+.nav{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.5);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;pointer-events:auto;padding:0}
 .nav:active{transform:scale(.94)}
 .nav.on{background:#d9ad45;color:#2a1a00;border-color:#fff3b0}
 #info{position:fixed;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:#d8d8e8;text-shadow:0 1px 3px #000;z-index:5;padding:0 20px;pointer-events:none}
@@ -28,7 +28,6 @@ body{background:radial-gradient(ellipse at 50% 30%,#2a2438 0%,#100d18 62%,#05040
 <button class="nav" id="ff" aria-label="快轉">⏩</button>
 <button class="nav" id="mu" aria-label="音樂開關">🎵</button>
 <button class="nav" id="sh" aria-label="分享">🔗</button>
-
 </div>
 <div id="info"></div>
 <div id="pw">Powered by meTimeShare</div>
@@ -386,20 +385,23 @@ document.addEventListener('keydown',function(e){
   if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);
   else if(e.key===' '){e.preventDefault();toggle();}
 });
-
 var SHARE_URL=location.href.split('#')[0];
 var SHARE_TITLE='MsKwongss相片放映機 2026 Xmas Tokyo';
-var SHARE_TEXT='一齊睇 MsKwongss 嘅26年東京聖誕相片放映機 🎄';
+var SHARE_TEXT='一齊睇 MsKwongss 嘅東京聖誕相片放映機 🎄';
+function flash(msg){info.textContent=msg;setTimeout(function(){info.textContent=statusText();},2500);}
 function copyLink(){
-  var done=function(){
-    info.textContent='已複製連結，可貼去 Instagram / YouTube';
-    setTimeout(function(){info.textContent=statusText();},2500);
-  };
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(SHARE_URL).then(done,function(){prompt('複製連結',SHARE_URL);});
-  }else{prompt('複製連結',SHARE_URL);}
+    navigator.clipboard.writeText(SHARE_URL).then(function(){flash('已複製連結，可貼去 Instagram / YouTube');},function(){window.prompt('複製連結',SHARE_URL);});
+  }else{window.prompt('複製連結',SHARE_URL);}
 }
-
+document.getElementById('sh').addEventListener('click',function(){
+  if(navigator.share){
+    flash('打開分享選單…');
+    navigator.share({title:SHARE_TITLE,text:SHARE_TEXT,url:SHARE_URL}).catch(function(err){
+      if(!err||err.name!=='AbortError')copyLink();
+    });
+  }else{copyLink();}
+});
 window.addEventListener('resize',layout);
 layout();info.textContent=statusText();setMusic(true);
 requestAnimationFrame(frame);
