@@ -27,6 +27,8 @@ body{background:radial-gradient(ellipse at 50% 30%,#2a2438 0%,#100d18 62%,#05040
 <button class="nav" id="next" aria-label="下一張">▶</button>
 <button class="nav" id="ff" aria-label="快轉">⏩</button>
 <button class="nav" id="mu" aria-label="音樂開關">🎵</button>
+<button class="nav" id="sh" aria-label="分享">🔗</button>
+
 </div>
 <div id="info"></div>
 <div id="pw">Powered by meTimeShare</div>
@@ -384,6 +386,20 @@ document.addEventListener('keydown',function(e){
   if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);
   else if(e.key===' '){e.preventDefault();toggle();}
 });
+
+var SHARE_URL=location.href.split('#')[0];
+var SHARE_TITLE='MsKwongss相片放映機 2026 Xmas Tokyo';
+var SHARE_TEXT='一齊睇 MsKwongss 嘅26年東京聖誕相片放映機 🎄';
+function copyLink(){
+  var done=function(){
+    info.textContent='已複製連結，可貼去 Instagram / YouTube';
+    setTimeout(function(){info.textContent=statusText();},2500);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SHARE_URL).then(done,function(){prompt('複製連結',SHARE_URL);});
+  }else{prompt('複製連結',SHARE_URL);}
+}
+
 window.addEventListener('resize',layout);
 layout();info.textContent=statusText();setMusic(true);
 requestAnimationFrame(frame);
