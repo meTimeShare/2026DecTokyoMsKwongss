@@ -33,14 +33,14 @@ body{background:radial-gradient(ellipse at 50% 30%,#2a2438 0%,#100d18 62%,#05040
 <div id="pw">Powered by meTimeShare</div>
 <script>
 (function(){
-var N=80,START=101,DIR='';
+var N=84,START=101,DIR='';
 var cv=document.getElementById('c'),cx=cv.getContext('2d'),info=document.getElementById('info');
 var W=0,H=0,DPR=1,L={};
 var imgs=[],fails=[],i;
 for(i=0;i<N;i++){imgs.push(null);fails.push(false);}
 var RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 var pos=0,tgt=0,prevPos=0,held=RM,dwell=0,rewinding=false,angS=0,angT=0,flick=1,opening=0,openT=0,dk=RM?1:0;
-var titling=true,titleT=0,TITLE_SEC=5;
+var titling=true,titleT=0,TITLE_SEC=7.5;
 var ending=false,endT=0,CLOSE_SEC=1.8,CREDIT_SEC=10,FADE_SEC=3,fadeStarted=false,endDone=false;
 var ff=false,dragging=false,down=null,lastT=0,lastDraw=0,dirty=true,curImg=null;
 
@@ -127,18 +127,21 @@ function drawCurtains(){
 }
 function drawTitle(){
   if(!titling)return;
-  var a=clamp(Math.min(1,titleT/.8,(TITLE_SEC-titleT)/.7),0,1);
+  var out=clamp((TITLE_SEC-titleT)/.7,0,1);
   var mx=W/2,my=L.sy+L.sT*.42,fs=Math.min(W/13,44);
-  cx.save();cx.globalAlpha=a;cx.textAlign='center';cx.textBaseline='middle';
+  var reveal=function(delay){return clamp((titleT-delay)/.8,0,1)*out;};
+  cx.save();cx.textAlign='center';cx.textBaseline='middle';
   cx.shadowColor='rgba(0,0,0,.85)';cx.shadowBlur=10;
   cx.fillStyle='#f6dc8f';cx.font='bold '+fs+'px Georgia,"PingFang HK","Microsoft JhengHei",serif';
-  cx.fillText('MsKwongss 相片放映機',mx,my);
+  cx.globalAlpha=reveal(0);cx.fillText('Ms Kwongss',mx,my-fs*.65);
+  cx.globalAlpha=reveal(2.5);cx.fillText('相片放映機',mx,my+fs*.55);
   cx.fillStyle='#fff3c8';cx.font=(fs*.62)+'px Georgia,"PingFang HK",serif';
-  cx.fillText('2026 Xmas \u00B7 Tokyo',mx,my+fs*1.15);
-  cx.shadowBlur=0;cx.strokeStyle='#d9ad45';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(mx-fs*3,my+fs*1.85);cx.lineTo(mx+fs*3,my+fs*1.85);cx.stroke();
-  if(musicOn&&!audioStarted){cx.fillStyle='rgba(255,243,200,.8)';cx.font=(fs*.4)+'px sans-serif';cx.fillText('輕觸畫面開啟音樂',mx,my+fs*2.55);}
+  cx.globalAlpha=reveal(5);cx.fillText('2026 XMAS • TOKYO',mx,my+fs*1.75);
+  cx.shadowBlur=0;cx.strokeStyle='#d9ad45';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(mx-fs*3,my+fs*2.4);cx.lineTo(mx+fs*3,my+fs*2.4);cx.stroke();
+  if(musicOn&&!audioStarted){cx.fillStyle='rgba(255,243,200,.8)';cx.font=(fs*.4)+'px sans-serif';cx.fillText('輕觸畫面開啟音樂',mx,my+fs*3.1);}
   cx.restore();
 }
+
 function drawCredits(){
   if(!ending)return;
   var t=endT-CLOSE_SEC*.8;
@@ -153,7 +156,7 @@ function drawCredits(){
   cx.shadowBlur=0;cx.strokeStyle='#d9ad45';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(mx-fs*2.6,my+fs*2.1);cx.lineTo(mx+fs*2.6,my+fs*2.1);cx.stroke();
   cx.shadowBlur=8;cx.fillStyle='#fff3c8';
   var FF='px "PingFang HK","Microsoft JhengHei",sans-serif';
-  var rows=[['鳴謝：meTimeShare 團隊',2.8,0],['拍攝：Karen Kwong',3.45,0],['設計：Connie Kwong',4.1,0],['網頁製作：Connie Kwong',4.75,0],['#真_人機協作',5.35,1],['總監：Connie Kwong',6.0,0],['合作聯絡：adminMTS@meTimeShare.co',6.9,0]];
+  var rows=[['鳴謝：meTimeShare',2.8,0],['拍攝：Karen Kwong',3.45,0],['設計：Connie Kwong',4.1,0],['網頁製作：Connie Kwong',4.75,0],['#真_人機協作',5.35,1],['總監：Connie Kwong',6.0,0],['合作聯絡：adminMTS@meTimeShare.co',6.9,0]];
   var z=fs*.45,mw=0;
   cx.textAlign='left';
   var fit=function(){cx.font=z+FF;mw=0;rows.forEach(function(r){mw=Math.max(mw,cx.measureText(r[0]).width);});};
