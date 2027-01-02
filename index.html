@@ -41,7 +41,7 @@ for(i=0;i<N;i++){imgs.push(null);fails.push(false);}
 var RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 var pos=0,tgt=0,prevPos=0,held=RM,dwell=0,rewinding=false,angS=0,angT=0,flick=1,opening=0,openT=0,dk=RM?1:0;
 var titling=true,titleT=0,TITLE_SEC=5;
-var ending=false,endT=0,CLOSE_SEC=1.8,CREDIT_SEC=10;
+var ending=false,endT=0,CLOSE_SEC=1.8,CREDIT_SEC=10,FADE_SEC=3,fadeStarted=false,endDone=false;
 var ff=false,dragging=false,down=null,lastT=0,lastDraw=0,dirty=true,curImg=null;
 
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -142,7 +142,7 @@ function drawTitle(){
 function drawCredits(){
   if(!ending)return;
   var t=endT-CLOSE_SEC*.8;
-  var a=clamp(Math.min(t/1,(CLOSE_SEC+CREDIT_SEC-endT)/.9),0,1);
+  var a=clamp(t/1,0,1);
   if(a<=0)return;
   var mx=W/2,fs=Math.min(W/11,42,L.sT/9.5),my=L.sy+L.sT*.2;
   cx.save();cx.globalAlpha=a;cx.textAlign='center';cx.textBaseline='middle';
@@ -153,7 +153,7 @@ function drawCredits(){
   cx.shadowBlur=0;cx.strokeStyle='#d9ad45';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(mx-fs*2.6,my+fs*2.1);cx.lineTo(mx+fs*2.6,my+fs*2.1);cx.stroke();
   cx.shadowBlur=8;cx.fillStyle='#fff3c8';
   var FF='px "PingFang HK","Microsoft JhengHei",sans-serif';
-  var rows=[['鳴謝：meTimeShare 團隊',2.8,0],['拍攝：Karen Kwong',3.45,0],['設計：Connie Kwong',4.1,0],['網頁製作：Connie Kwong',4.75,0],['#真_人機協作',5.35,1],['總監：Connie Kwong',6.0,0]];
+  var rows=[['鳴謝：meTimeShare 團隊',2.8,0],['拍攝：Karen Kwong',3.45,0],['設計：Connie Kwong',4.1,0],['網頁製作：Connie Kwong',4.75,0],['#真_人機協作',5.35,1],['總監：Connie Kwong',6.0,0],['合作聯絡：adminMTS@meTimeShare.co',6.9,0]];
   var z=fs*.45,mw=0;
   cx.textAlign='left';
   var fit=function(){cx.font=z+FF;mw=0;rows.forEach(function(r){mw=Math.max(mw,cx.measureText(r[0]).width);});};
@@ -238,6 +238,7 @@ function drawMech(){
 function draw(){
   cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
   drawScreen();drawCurtains();drawMech();drawTitle();drawCredits();
+  if(ending){var fa=clamp((endT-CLOSE_SEC-CREDIT_SEC)/FADE_SEC,0,1);if(fa>0){cx.fillStyle='rgba(0,0,0,'+fa.toFixed(3)+')';cx.fillRect(0,0,W,H);}}
 }
 function statusText(){
   if(titling)return '開幕中…';
@@ -250,6 +251,7 @@ function frame(t){
   if(!lastT)lastT=t;
   var dt=Math.min(.05,(t-lastT)/1000);lastT=t;
   if(document.hidden)return;
+  if(ending&&endDone){if(dirty){draw();dirty=false;}return;}
   if(titling){
     titleT+=dt;dirty=true;
     if(titleT>=TITLE_SEC){titling=false;openT=0;info.textContent=statusText();}
@@ -257,7 +259,8 @@ function frame(t){
     endT+=dt;dirty=true;
     opening=RM?(endT>.2?0:1):clamp(1-endT/CLOSE_SEC,0,1);
     dk=clamp(dk-dt,0,1);
-    if(endT>=CLOSE_SEC+CREDIT_SEC){ending=false;opening=0;openT=0;held=false;dwell=0;tgt=0;rewinding=true;info.textContent=statusText();}
+    if(!fadeStarted&&endT>=CLOSE_SEC+CREDIT_SEC){fadeStarted=true;if(AC&&master)master.gain.setTargetAtTime(0,AC.currentTime,1);}
+    if(!endDone&&endT>=CLOSE_SEC+CREDIT_SEC+FADE_SEC){endDone=true;info.textContent='撳 ⏮ 重新播放';}
   }else if(opening<1){openT+=dt;opening=RM?1:clamp((openT-.3)/1.8,0,1);dirty=true;}
   else if(dk<1){dk=clamp(dk+dt/3.5,0,1);dirty=true;}
   if(!dragging){
@@ -370,9 +373,11 @@ function step(dir){
   info.textContent=statusText();dirty=true;
 }
 function toggle(){if(titling||ending)return;ff=false;setFF();held=!held;dwell=0;info.textContent=statusText();dirty=true;}
-function startEnding(){ff=false;setFF();ending=true;endT=0;held=false;dwell=0;rewinding=false;info.textContent=statusText();dirty=true;}
+function startEnding(){ff=false;setFF();ending=true;endT=0;fadeStarted=false;endDone=false;held=false;dwell=0;rewinding=false;info.textContent=statusText();dirty=true;}
 function replay(){
-  ending=false;endT=0;ff=false;setFF();dragging=false;down=null;
+  ending=false;endT=0;fadeStarted=false;endDone=false;
+  if(AC&&master)master.gain.setTargetAtTime(musicOn?.5:0,AC.currentTime,.05);
+ ff=false;setFF();dragging=false;down=null;
   pos=0;tgt=0;prevPos=0;rewinding=false;dwell=0;held=false;
   opening=0;openT=0;dk=RM?1:0;titling=true;titleT=0;
   if(musicOn){startMusic();restartSeq();}
